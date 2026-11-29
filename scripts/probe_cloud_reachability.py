@@ -4,6 +4,9 @@ Why: before moving the Windows scheduled tasks to GitHub Actions we need to
 know whether Taiwanese sources (TWSE/MOL/104/...) block overseas runner IPs.
 Calls each scraper's fetch() only -- no DB writes, no webhook pushes -- and
 prints one line per scraper so a local run and a runner run can be diffed.
+
+Usage:
+    python scripts/probe_cloud_reachability.py
 """
 import importlib
 import sys
@@ -27,6 +30,7 @@ TARGETS = [
     ("scrapers.internship_yes123", "fetch"),
     ("scrapers.internship_rich", "fetch"),
     ("scrapers.internship_gift", "fetch"),
+    ("scrapers.internship_internsg", "fetch"),
     ("scrapers.scholarship_moe", "fetch"),
     ("scrapers.scholarship_thu", "fetch"),
     ("scrapers.scholarship_efg", "fetch"),

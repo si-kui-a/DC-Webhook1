@@ -149,6 +149,10 @@ python scripts/source_hitrate.py --trial items.json --category scholarship [--ga
 用正式的過濾管線算候選來源的命中率；不低於「同類別現有來源中位數」
 才 exit 0（否則 exit 1）。--gate 表示像 RICH 那樣跳過關鍵字計分
 （internship 專用）。
+以下情況判「不可判定」並 exit 1：樣本 < MIN_TRIAL；或 internship
+非 --gate 時，過半命中只是「沒沾到實習字眼的非實習職缺」（求職頻道
+規則對外語來源幾乎全收，命中率無鑑別力；Arbeitnow 99.4%、Wantedly
+95.2% 都是這樣假通過）。
 ```
 
 ### `verify_project_contract.py`

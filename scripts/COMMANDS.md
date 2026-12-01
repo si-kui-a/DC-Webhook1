@@ -106,7 +106,7 @@ python scripts/pre_commit_guard.py   手動對目前暫存區跑一次同樣的�
 ### `probe_cloud_reachability.py`
 
 ```
-python probe_cloud_reachability.py   (不需參數)
+python scripts/probe_cloud_reachability.py
 ```
 
 ### `publish_mechanical_change.py`

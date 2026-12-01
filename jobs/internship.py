@@ -12,6 +12,7 @@ from scrapers import internship_104
 from scrapers import internship_rich
 from scrapers import internship_yes123
 from scrapers import internship_gift
+from scrapers import internship_internsg
 from scrapers import internship_util
 from jobs.paths import SOURCE_HEALTH_PATH
 
@@ -42,6 +43,8 @@ INTERNSHIP_REGISTRY = {
     "internship_rich": (internship_rich.fetch, internship_rich.SOURCE_NAME, internship_rich.SOURCE_ID, True),
     "internship_yes123": (internship_yes123.fetch, internship_yes123.SOURCE_NAME, internship_yes123.SOURCE_ID, False),
     "internship_gift": (internship_gift.fetch, internship_gift.SOURCE_NAME, internship_gift.SOURCE_ID, False),
+    # 2026-11-29 B4 東南亞：新加坡實習列表，英文職稱靠 \bintern\b 規則分流
+    "internship_internsg": (internship_internsg.fetch, internship_internsg.SOURCE_NAME, internship_internsg.SOURCE_ID, False),
 }
 INTERNSHIP_WEBHOOK_ENV = "WEBHOOK_INTERNSHIP"
 INTERNSHIP_FIRST_RUN_CAP = 20

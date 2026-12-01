@@ -43,12 +43,29 @@ class RateTests(unittest.TestCase):
             items.write_text(json.dumps([{"title": "x"}]), encoding="utf-8")
             orig = sh.trial_rate
             try:
-                sh.trial_rate = lambda i, c, g=False: (4, 5)  # 80% >= 50%
-                self.assertEqual(sh.main(["--db", str(db), "--category", "scholarship", "--trial", str(items)]), 0)
-                sh.trial_rate = lambda i, c, g=False: (1, 5)  # 20% < 50%
-                self.assertEqual(sh.main(["--db", str(db), "--category", "scholarship", "--trial", str(items)]), 1)
+                argv = ["--db", str(db), "--category", "scholarship", "--trial", str(items)]
+                sh.trial_rate = lambda i, c, g=False: (16, 20, 0)  # 80% >= 50%
+                self.assertEqual(sh.main(argv), 0)
+                sh.trial_rate = lambda i, c, g=False: (4, 20, 0)  # 20% < 50%
+                self.assertEqual(sh.main(argv), 1)
+                sh.trial_rate = lambda i, c, g=False: (5, 5, 0)  # 100% but sample < MIN_TRIAL
+                self.assertEqual(sh.main(argv), 1)
             finally:
                 sh.trial_rate = orig
+
+    def test_verdict_rejects_job_search_only_hits(self):
+        # Wantedly-like: high rate, but most hits are non-internship jobs passing the job-search rule
+        passed, label = sh.trial_verdict(60, 63, 40, 0.5)
+        self.assertFalse(passed)
+        self.assertIn("無鑑別力", label)
+        self.assertTrue(sh.trial_verdict(60, 63, 10, 0.5)[0])
+
+    def test_trial_rate_counts_job_search_only(self):
+        items = [{"title": "Summer Intern - Data Analyst"},   # internship channel
+                 {"title": "Senior Backend Engineer"}]        # job-search channel only
+        hits, n, js_only = sh.trial_rate(items, "internship")
+        self.assertEqual((n, js_only), (2, 1))
+        self.assertEqual(sh.trial_rate(items, "internship", gate=True)[2], 0)
 
 
 if __name__ == "__main__":

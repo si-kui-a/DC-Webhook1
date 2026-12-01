@@ -12,6 +12,10 @@ scripts/source_hitrate.py — 來源命中率（唯一入口；任何「命中�
         用正式的過濾管線算候選來源的命中率；不低於「同類別現有來源中位數」
         才 exit 0（否則 exit 1）。--gate 表示像 RICH 那樣跳過關鍵字計分
         （internship 專用）。
+        以下情況判「不可判定」並 exit 1：樣本 < MIN_TRIAL；或 internship
+        非 --gate 時，過半命中只是「沒沾到實習字眼的非實習職缺」（求職頻道
+        規則對外語來源幾乎全收，命中率無鑑別力；Arbeitnow 99.4%、Wantedly
+        95.2% 都是這樣假通過）。
 """
 import argparse
 import json
@@ -26,6 +30,8 @@ sys.path.insert(0, str(ROOT))
 CATEGORIES = ("scholarship", "internship")
 # 樣本太少的來源不納入中位數（一兩筆的 100%／0% 沒有代表性）
 MIN_SAMPLES = 5
+# 試跑樣本下限（使用者定案：樣本 <20 判不可判定）
+MIN_TRIAL = 20
 
 
 def source_rates(conn, category):
@@ -53,23 +59,40 @@ def category_median(rates):
 
 
 def trial_rate(items, category, gate=False):
-    """Hit rate of raw candidate items through the production filter pipeline."""
+    """(hits, n, job_search_only) of raw candidate items through the production
+    filter pipeline. job_search_only = hits that pass only via the job-search
+    rule (non-internship jobs); always 0 for scholarship or --gate."""
     if not items:
-        return 0, 0
+        return 0, 0, 0
     if category == "scholarship":
         from scrapers import scholarship_util as su
         profile = su.load_profile()
         hits = sum(1 for it in items if su.passes_all_filters(it["title"], profile))
-    else:
-        from scrapers import internship_util as iu
+        return hits, len(items), 0
+    from scrapers import internship_util as iu
+    hits = js_only = 0
+    for it in items:
+        text = it.get("_filter_text") or it["title"]
+        if gate:
+            hits += iu.passes_profile_filters(text)
+        elif iu.is_relevant(text, salary=it.get("_salary_high")):
+            hits += 1
+        elif iu.is_relevant_job_search(text):
+            hits += 1
+            js_only += 1
+    return hits, len(items), js_only
 
-        def ok(it):
-            text = it.get("_filter_text") or it["title"]
-            if gate:
-                return iu.passes_profile_filters(text)
-            return iu.is_relevant(text, salary=it.get("_salary_high")) or iu.is_relevant_job_search(text)
-        hits = sum(1 for it in items if ok(it))
-    return hits, len(items)
+
+def trial_verdict(hits, n, js_only, median):
+    """(passed, label). Undecidable cases count as not passed."""
+    if n < MIN_TRIAL:
+        return False, f"不可判定（樣本 {n} < {MIN_TRIAL}）"
+    if js_only * 2 > hits:
+        return False, (f"不可判定（{js_only}/{hits} 筆命中只因求職頻道規則＝非實習職缺皆過，"
+                       "命中率無鑑別力；需在爬蟲端先篩實習字樣再試跑）")
+    if hits / n >= median:
+        return True, "可併入"
+    return False, "低於中位數，不併入"
 
 
 def main(argv=None):
@@ -99,12 +122,13 @@ def main(argv=None):
             print(f"  {sid:34s} {rate(p, s):6.1%}  published={p} seeded={s}")
     if args.trial:
         items = json.loads(Path(args.trial).read_text(encoding="utf-8"))
-        hits, n = trial_rate(items, args.category, args.gate)
+        hits, n, js_only = trial_rate(items, args.category, args.gate)
         r = hits / n if n else 0.0
-        verdict = r >= medians[args.category]
-        print(f"== 試跑 {args.trial}: {hits}/{n} = {r:.1%}；中位數 {medians[args.category]:.1%} → "
-              f"{'可併入' if verdict else '低於中位數，不併入'}")
-        return 0 if verdict else 1
+        median = medians[args.category]
+        passed, label = trial_verdict(hits, n, js_only, median)
+        print(f"== 試跑 {args.trial}: {hits}/{n} = {r:.1%}（只因求職頻道規則 {js_only}）；"
+              f"中位數 {median:.1%} → {label}")
+        return 0 if passed else 1
     return 0
 
 

@@ -13,7 +13,7 @@ sumy>=0.12
 nltk>=3.10.4
 textrank4zh>=0.3
 # sumy LexRank 與 textrank4zh 的硬依賴，非直接呼叫但缺一不可
-numpy>=2.0
+numpy>=2.5.5
 scipy>=1.18.1
 networkx>=3.0
 

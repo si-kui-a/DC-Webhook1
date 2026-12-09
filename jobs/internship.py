@@ -13,6 +13,7 @@ from scrapers import internship_rich
 from scrapers import internship_yes123
 from scrapers import internship_gift
 from scrapers import internship_internsg
+from scrapers import internship_absolventa
 from scrapers import internship_util
 from jobs.paths import SOURCE_HEALTH_PATH
 
@@ -45,6 +46,8 @@ INTERNSHIP_REGISTRY = {
     "internship_gift": (internship_gift.fetch, internship_gift.SOURCE_NAME, internship_gift.SOURCE_ID, False),
     # 2026-11-29 B4 東南亞：新加坡實習列表，英文職稱靠 \bintern\b 規則分流
     "internship_internsg": (internship_internsg.fetch, internship_internsg.SOURCE_NAME, internship_internsg.SOURCE_ID, False),
+    # 2026-12-09 B3 德語區：德國實習列表，只用職稱篩選(詳細頁側欄會帶進別筆的 Praktikum)
+    "internship_absolventa": (internship_absolventa.fetch, internship_absolventa.SOURCE_NAME, internship_absolventa.SOURCE_ID, False),
 }
 INTERNSHIP_WEBHOOK_ENV = "WEBHOOK_INTERNSHIP"
 INTERNSHIP_FIRST_RUN_CAP = 20

@@ -29,7 +29,6 @@ logger = logging.getLogger("main")
 # 24次以上(本機與GitHub runner都一樣)，scraper檔案保留供網址修好後復用。
 # 2026-10-04加回：原因是網站分頁改成?page=N(舊的/jobs/N才404)，修好後
 # 實測3頁30筆、全部不重複。
-# (ops/source_health.json雖標了disabled，但沒有任何程式讀它，不會生效。)
 # 1111人力銀行有主動的CAPTCHA/反爬蟲挑戰機制(altcha widget)，明確不做
 # (見2026-07-31對話紀錄的界線說明)。
 #

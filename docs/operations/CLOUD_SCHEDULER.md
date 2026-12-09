@@ -1,6 +1,6 @@
 # 雲端排程（GitHub Actions）操作手冊
 
-建立：2026-09-24｜更新：2026-09-27（`installTrigger` 移到切換最後一步）
+建立：2026-09-24｜更新：2026-12-09（連續未送出警告、還原指令去 CRLF）
 
 取代本機 Windows `IntelPusher-*` 排程（ResumeBot 除外，常駐 Discord bot 無法在 Actions 跑）。
 設計理由寫在 `scripts/cloud_scheduler.py` 與 `.github/workflows/scheduler.yml` 開頭註解，這裡只記操作。
@@ -11,7 +11,7 @@
 |---|---|
 | Google Apps Script `ops/gas_hourly_trigger.gs` | 每小時呼叫 workflow_dispatch（主要觸發） |
 | `scheduler.yml` 的 `schedule` | 備援觸發；頻率與理由只寫在該檔的 cron 與註解（GitHub cron 本身會延遲數小時） |
-| `scripts/cloud_scheduler.py` | 依台灣時間決定該跑哪些排程；當天補跑；每天最多重試 3 次 |
+| `scripts/cloud_scheduler.py` | 依台灣時間決定該跑哪些排程；當天補跑；每天最多重試 3 次；同一排程連續 2 個排定日沒成功就每天推一次警告（EDU bot） |
 | Actions cache `ip-state-*` | 只存**加密後**的 `state.enc`（`data.db` + `work/`），只留最新 3 份 |
 | Artifact `state-backup-*` | 每天 03 點備份一份加密的 `state.enc`，保留 7 天 |
 | Release `state-seed`（加密的 `state-seed.enc`） | 只在 cache 為空時用來初始化；找不到就拒絕執行（避免空 DB 重推全部舊資料） |
@@ -59,8 +59,12 @@
 停用 GAS trigger →（需要最新狀態時）下載最新的 `state-backup-*` artifact，解密後覆蓋本機：
 
 ```
-STATE_KEY=$(<取自本機 .env>) openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:STATE_KEY -in state.enc | tar -xzf -
+STATE_KEY="$(sed -n 's/^STATE_KEY=//p' .env | tr -d '\r\n')" openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:STATE_KEY -in state.enc -out state.tgz && tar -xzf state.tgz
 ```
+
+- 取金鑰的 `sed` 與 workflow 的 `Decrypt state` 相同；`tr -d '\r\n'` 去掉 CRLF 的 `\r`，否則本機會多一個字元、變成另一把金鑰。
+- 先輸出成 `state.tgz` 再解壓：解密失敗時 openssl 仍會寫出殘檔，`&&` 讓 `tar` 不去解它；失敗後刪掉 `state.tgz`。
+- 仍是 `bad decrypt`：若 `DOTENV` 當初是從 CRLF 的 `.env` 上傳，雲端金鑰尾端帶 `\r`，改用切換步驟 4 的 Python 原始位元組做法；兩種都失敗，代表本機 `.env` 的 `STATE_KEY` 與雲端不同（2026-12-09 盤點即此情況），要先取得雲端那把才解得開。
 
 → `Enable-ScheduledTask` 重新啟用本機排程。
 

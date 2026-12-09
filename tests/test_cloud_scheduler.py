@@ -86,3 +86,24 @@ def test_success_runs_once_per_day_and_failure_is_capped(sched):
 
 def test_missed_slot_catches_up_later_same_day(sched):
     assert set(cs.due_tasks(at("2026-09-24T22:05"), {})) == {"morning", "broken", "weekday"}
+
+
+def test_stale_task_alert_after_two_missed_days(monkeypatch):
+    monkeypatch.setattr(cs, "TASKS", {"digest": (OK, 20, None), "weekday": (OK, 9, cs.WEEKDAYS),
+                                      "new": (OK, 9, None)})
+    state = {"digest": {"last_success": "2026-12-07"}, "weekday": {"last_success": "2026-12-04"}}
+    # Tue 12-08: weekday (last Fri 12-04) missed only Mon 12-07, the weekend is not scheduled
+    assert cs.stale_task_alert(at("2026-12-08T00:30"), state) is None
+    # Wed 12-09: digest missed only 12-08 -> not listed; weekday missed Mon+Tue -> alert
+    text = cs.stale_task_alert(at("2026-12-09T00:30"), state)
+    assert "weekday：連續 2 天" in text and "digest" not in text
+    assert cs.stale_task_alert(at("2026-12-09T05:30"), state) is None  # once a day
+    # Thu 12-10: digest missed 12-08 and 12-09; "new" never succeeded -> not listed
+    text = cs.stale_task_alert(at("2026-12-10T00:30"), state)
+    assert "digest：連續 2 天" in text and "weekday：連續 3 天" in text and "new" not in text
+
+
+def test_stale_task_alert_caps_lookback(monkeypatch):
+    monkeypatch.setattr(cs, "TASKS", {"digest": (OK, 20, None)})
+    state = {"digest": {"last_success": "2026-10-01"}}
+    assert "連續 14+ 天" in cs.stale_task_alert(at("2026-12-10T00:30"), state)

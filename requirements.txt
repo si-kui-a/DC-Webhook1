@@ -15,7 +15,7 @@ textrank4zh>=0.3
 # sumy LexRank 與 textrank4zh 的硬依賴，非直接呼叫但缺一不可
 numpy>=2.5.5
 scipy>=1.18.1
-networkx>=3.0
+networkx>=3.7
 
 # ai_insight.py（fed/tsmc中文翻譯+利多利空判斷、頻道彙整、大總結）純用
 # urllib呼叫Gemini API，不需要額外套件。非交易用途另有選填GPT備援

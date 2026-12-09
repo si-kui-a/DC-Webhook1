@@ -1,0 +1,85 @@
+name: state-inspect
+
+# Read-only look at the encrypted cloud state: per-source hit rates and the error
+# lines of failed digest logs. Never saves state back, so it cannot fork data.db.
+# The repo is public and so are these logs: only filtered, masked lines are printed.
+on:
+  workflow_dispatch:
+    inputs:
+      logs:
+        description: 'Space-separated log names under work/logs (without .log), e.g. daily_recap-2026-12-08'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  TZ: Asia/Taipei
+  PYTHONUTF8: '1'
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Write .env from secret
+        env:
+          DOTENV: ${{ secrets.DOTENV }}
+        run: |
+          if [ -z "$DOTENV" ]; then echo "::error::secret DOTENV is not set"; exit 1; fi
+          printf '%s\n' "$DOTENV" > .env
+
+      - name: Mask every .env value
+        run: |
+          while IFS= read -r line || [ -n "$line" ]; do
+            case "$line" in ''|\#*|*=) continue ;; esac
+            value="${line#*=}"; value="${value%\"}"; value="${value#\"}"
+            echo "::add-mask::$value"
+          done < .env
+
+      - name: Restore state
+        id: restore
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: state.enc
+          key: ip-state-inspect-${{ github.run_id }}
+          restore-keys: ip-state-
+
+      - name: Decrypt state
+        run: |
+          if [ -z "${{ steps.restore.outputs.cache-matched-key }}" ]; then echo "::error::no ip-state cache"; exit 1; fi
+          key=$(sed -n 's/^STATE_KEY=//p' .env)
+          if [ -z "$key" ]; then echo "::error::STATE_KEY missing from DOTENV"; exit 1; fi
+          STATE_KEY="$key" openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:STATE_KEY -in state.enc | tar -xzf -
+          test -s data.db
+
+      - name: Hit rates (scripts/source_hitrate.py is the only entry)
+        run: python scripts/source_hitrate.py
+
+      - name: Error lines of failed task logs
+        env:
+          LOGS: ${{ inputs.logs }}
+        run: |
+          for name in $LOGS; do
+            case "$name" in *[!A-Za-z0-9_-]*) echo "skip bad name"; continue ;; esac
+            f=$(find work -name "$name.log" | head -1)
+            echo "::group::$name"
+            if [ -z "$f" ]; then echo "(not found)"; else
+              grep -iE 'Traceback|Error|Exception|HTTP|429|quota|timed? ?out|exit' "$f" | tail -8 | cut -c1-220
+            fi
+            echo "::endgroup::"
+          done
+
+      - name: Remove secrets from the runner
+        if: always()
+        run: rm -f .env state.enc data.db

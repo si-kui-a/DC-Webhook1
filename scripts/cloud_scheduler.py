@@ -18,6 +18,9 @@ which is persisted together with data.db between runs.
 Public logs: a task's own output goes to work/logs/<task>-<date>.log (kept 7 days, stored
 inside the encrypted state bundle), never to the Actions log, which anyone can read on a
 public repo. The Actions log only gets name, exit code and duration.
+
+Usage:
+  python scripts/cloud_scheduler.py [--dry-run] [--only TASK ...] [--force] [--now ISO] [--mark-done-today]
 """
 import argparse
 import json
@@ -108,6 +111,47 @@ def tick_gap_alert(now: datetime, state: dict) -> str | None:
             f"以小時計的活動提醒會漏送。檢查 Apps Script 觸發器：{SETUP_DOC}")
 
 
+# 2026-11-24..12-08 the 20:00 digests failed on most days (Gemini free quota) and only the
+# per-run ::error lines in the public Actions log showed it. A task whose scheduled days keep
+# failing is reported once a day, so a quota or source outage surfaces within two days.
+STALE_DAYS = 2
+STALE_LOOKBACK_DAYS = 14  # a task dead longer than this is still reported, counted as 14+
+
+
+def missed_days(name: str, today, state: dict) -> int:
+    """Scheduled days before today, counting back from yesterday, without a success.
+    0 for a task that never succeeded (just added; nothing to compare with)."""
+    last = state.get(name, {}).get("last_success")
+    if not last:
+        return 0
+    days = TASKS[name][2]
+    missed = 0
+    for back in range(1, STALE_LOOKBACK_DAYS + 1):
+        day = today - timedelta(days=back)
+        if day.isoformat() <= last:
+            break
+        if days is None or day.weekday() in days:
+            missed += 1
+    return missed
+
+
+def stale_task_alert(now: datetime, state: dict) -> str | None:
+    """At most once a day: list the tasks that missed STALE_DAYS or more scheduled days in a row."""
+    mark = state.setdefault("_stale", {})
+    today = now.date()
+    if mark.get("alerted") == today.isoformat():
+        return None
+    stale = {n: missed_days(n, today, state) for n in TASKS}
+    stale = {n: d for n, d in stale.items() if d >= STALE_DAYS}
+    if not stale:
+        return None
+    mark["alerted"] = today.isoformat()
+    lines = [f"・{n}：連續 {d}{'+' if d >= STALE_LOOKBACK_DAYS else ''} 天沒成功"
+             f"（上次 {state[n]['last_success']}）" for n, d in sorted(stale.items())]
+    return ("⚠️ 推播連續多天沒送出：\n" + "\n".join(lines)
+            + "\n原因看加密狀態裡的 work/logs/（解法：docs/operations/CLOUD_SCHEDULER.md「還原到本機」）")
+
+
 def send_alert(text: str) -> None:
     """Through the EDU bot: the reminders that depend on hourly ticks go there too."""
     sys.path.insert(0, str(ROOT))
@@ -192,11 +236,12 @@ def main() -> int:
     now = datetime.fromisoformat(args.now).replace(tzinfo=TAIWAN_TZ) if args.now else datetime.now(TAIWAN_TZ)
     state = load_state()
     if not args.dry_run:
-        alert = tick_gap_alert(now, state)
+        alerts = {"tick gap": tick_gap_alert(now, state), "stale task": stale_task_alert(now, state)}
         save_state(state)
-        if alert:
-            print("tick gap alert sent", flush=True)
-            send_alert(alert)
+        for kind, alert in alerts.items():
+            if alert:
+                print(f"{kind} alert sent", flush=True)
+                send_alert(alert)
     if args.mark_done_today:
         today = now.date().isoformat()
         marked = due_tasks(now, state)

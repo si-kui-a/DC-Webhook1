@@ -65,7 +65,7 @@ python check_links.py [--limit] [--days]   (由參數定義推導)
 ### `cloud_scheduler.py`
 
 ```
-python cloud_scheduler.py [--only] [--dry-run] [--now] [--mark-done-today] [--force]   (由參數定義推導)
+python scripts/cloud_scheduler.py [--dry-run] [--only TASK ...] [--force] [--now ISO] [--mark-done-today]
 ```
 
 ### `dev_knowledge_audit.py`

@@ -22,8 +22,12 @@
     "企業實習": 2,
     "實習機會": 2,
     "實習職缺": 2,
-    "實習計畫": 2
+    "實習計畫": 2,
+    "Praktikum": 3,
+    "Praktikant": 3,
+    "Werkstudent": 3
   },
+  "_comment_german": "2026-12-08使用者決定：加德文實習字詞。德語來源(Absolventa等)職缺標題只寫Praktikum／Praktikant／Werkstudent，沒有這三個詞時實習頻道命中0。用子字串(不分大小寫)比對，才會涵蓋Pflichtpraktikum、Praktikantin、Werkstudentin這類複合詞與陰性形；權重3同intern/internship。",
   "noise_regex": [
     "\\d+個?月實習期",
     "實習期間",

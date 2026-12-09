@@ -14,7 +14,6 @@ from scrapers import internship_util as iu  # noqa: E402
 # Titles taken from Absolventa's internship listing (2026-12-09)
 ABSOLVENTA_TITLES = [
     "Praktikum Partner Management IPAI (m/w/d)",
-    "FOS-Halbjahrespraktikum (w/m/d) in der Agentur für Arbeit",
     "Praktikantin / Praktikant Softwareentwicklung (m/w/d)",
     "Werkstudentin / Werkstudent Data Analytics (m/w/d)",
 ]
@@ -36,6 +35,15 @@ class GermanKeywordTests(unittest.TestCase):
     def test_compound_and_case_insensitive(self):
         self.assertIn("Praktikum", iu.get_matched_keywords("Pflichtpraktikum im Marketing"))
         self.assertIn("Werkstudent", iu.get_matched_keywords("WERKSTUDENTIN Controlling"))
+
+    def test_pupil_internships_excluded(self):
+        # Real Absolventa titles (2026-12-09): internships for secondary-school pupils, not university students
+        for title in ("FOS-Halbjahrespraktikum (w/m/d) in der Agentur für Arbeit in Vollzeit oder Teilzeit "
+                      "(Arbeitsort: Passau)",
+                      "Schülerpraktikum im Verkauf",
+                      "Schülerpraktikant (m/w/d) Einzelhandel"):
+            self.assertFalse(iu.is_relevant(title), title)
+        self.assertTrue(iu.is_relevant("Praktikum für Studierende im Masterstudium"))
 
     def test_non_internship_german_title_not_matched(self):
         self.assertEqual(iu.score_title("Konstrukteur Verkehrsinfrastruktur (m/w/d)"), 0)

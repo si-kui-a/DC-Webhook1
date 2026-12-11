@@ -23,6 +23,14 @@ CALENDAR_SOURCE_ID = "internship_calendar"
 
 logger = logging.getLogger("main")
 
+
+def note_fetch_failure(key: str, source_id: str, exc: Exception) -> int:
+    """Count a failed fetch, mark the source FAILED in health, log it. Returns the running fail count."""
+    fail_count = db.record_fetch_failure(source_id)
+    record_source_health(SOURCE_HEALTH_PATH, source_id, "FAILED", error=str(exc))
+    logger.error("[%s] 抓取失敗（累計 %d 次）: %s", key, fail_count, exc)
+    return fail_count
+
 # 台灣實習頻道(比照獎學金頻道模式)。科系/資歷/學校/年級/國籍/身份別排除
 # 規則已套用(2026-07-31，見internship_util.is_relevant())。104用關鍵字
 # "實習"直接呼叫官方站內搜尋API(見internship_104.py)，命中率比MOL的
@@ -210,9 +218,7 @@ def run_internship():
         try:
             raw_items = fetch_fn()
         except Exception as e:
-            fail_count = db.record_fetch_failure(source_id)
-            record_source_health(SOURCE_HEALTH_PATH, source_id, "FAILED", error=str(e))
-            logger.error("[%s] 抓取失敗（累計 %d 次）: %s", key, fail_count, e)
+            note_fetch_failure(key, source_id, e)
             continue
 
         report = validate_items(raw_items)

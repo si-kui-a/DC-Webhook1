@@ -41,6 +41,15 @@ def with_retry(fn):
     raise last_exc  # pragma: no cover
 
 
+def post_json(req: urllib.request.Request, timeout: int) -> dict:
+    """Send req with retry and return the parsed JSON body (shared by Gemini and the GPT fallback)."""
+    def _do():
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    return with_retry(_do)
+
+
 def call_json_text(prompt: str, temperature: float = 0.3, timeout: int = 30) -> str:
     """送出prompt(要求JSON回應)，回傳模型原始文字(未parse)。失敗原樣往外拋
     (HTTPError/URLError/KeyError)，由呼叫端決定要降級還是切備援供應商。"""
@@ -54,9 +63,5 @@ def call_json_text(prompt: str, temperature: float = 0.3, timeout: int = 30) -> 
         method="POST",
     )
 
-    def _do():
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-
-    data = with_retry(_do)
+    data = post_json(req, timeout)
     return data["candidates"][0]["content"]["parts"][0]["text"]

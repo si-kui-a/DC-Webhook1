@@ -42,3 +42,19 @@ def test_browser_ua_is_single_source():
     from scrapers import internship_mol, tsmc
     assert internship_mol.HEADERS["User-Agent"] == http_common.BROWSER_UA
     assert tsmc.HEADERS["User-Agent"] == http_common.BROWSER_UA
+
+
+def test_note_fetch_failure_counts_and_marks_failed(monkeypatch):
+    from jobs import internship
+    calls = []
+    monkeypatch.setattr(internship.db, "record_fetch_failure", lambda sid: 7)
+    monkeypatch.setattr(internship, "record_source_health",
+                        lambda path, sid, status, error="": calls.append((sid, status, error)))
+    assert internship.note_fetch_failure("k", "src1", RuntimeError("boom")) == 7
+    assert calls == [("src1", "FAILED", "boom")]
+
+
+def test_post_json_shared_by_gemini_and_gpt():
+    import ai_insight
+    import gemini_client
+    assert ai_insight.gemini_client.post_json is gemini_client.post_json

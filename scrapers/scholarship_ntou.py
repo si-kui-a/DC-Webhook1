@@ -9,6 +9,7 @@ import logging
 import time
 
 import requests
+from scrapers.http_common import BROWSER_UA
 from bs4 import BeautifulSoup
 
 import db
@@ -28,10 +29,7 @@ ELIGIBILITY_LABEL = "申請資格"
 LABEL_MAX_LEN = 8  # 表格左欄的標籤都很短；長的是內文
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    )
+    "User-Agent": BROWSER_UA,
 }
 
 

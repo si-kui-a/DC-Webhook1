@@ -9,6 +9,7 @@ import re
 import time
 
 import requests
+from scrapers.http_common import BROWSER_UA
 from bs4 import BeautifulSoup
 
 import db
@@ -25,10 +26,7 @@ MAX_PAGES = 5
 PAGE_DELAY_S = 1.0
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    )
+    "User-Agent": BROWSER_UA,
 }
 
 

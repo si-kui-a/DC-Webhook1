@@ -15,6 +15,7 @@ scrapers/tsmc.py — 台積電新聞稿（月營收公告、法說會公告等�
 import re
 
 import requests
+from scrapers.http_common import BROWSER_UA
 from scrapers import http_client
 from bs4 import BeautifulSoup
 
@@ -37,10 +38,7 @@ BASE_URL = "https://pr.tsmc.com"
 LIST_URL = f"{BASE_URL}/english/latest-news"
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    )
+    "User-Agent": BROWSER_UA,
 }
 
 

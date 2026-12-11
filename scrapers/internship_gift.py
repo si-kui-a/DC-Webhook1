@@ -17,6 +17,7 @@ import time
 import urllib.parse
 
 import requests
+from scrapers.http_common import BROWSER_UA
 import truststore
 from bs4 import BeautifulSoup
 
@@ -30,10 +31,7 @@ SEARCH_KEYWORD = "實習"
 PAGES_PER_RUN = 3
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    ),
+    "User-Agent": BROWSER_UA,
 }
 
 MAX_RETRIES = 3

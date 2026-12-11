@@ -14,6 +14,7 @@ import re
 import time
 
 import requests
+from scrapers.http_common import BROWSER_UA
 import truststore
 from bs4 import BeautifulSoup
 
@@ -26,10 +27,7 @@ SEARCH_URL = "https://www.518.com.tw/job-index-P-1.html"
 SEARCH_KEYWORD = "實習"
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    ),
+    "User-Agent": BROWSER_UA,
 }
 
 MAX_RETRIES = 3

@@ -7,6 +7,8 @@ A program is push-eligible only when pay is officially confirmed, match is A/B,
 safety is A/B and there are no risk flags.
 """
 import json
+import re
+import urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -96,6 +98,52 @@ def rate(program, alerts, today=None):
 def rate_all(calendar=None, today=None):
     cal = calendar or load_calendar()
     return [rate(p, cal["alert_levels"], today) for p in cal["programs"]]
+
+
+BOCA_LIST_URL = "https://www.boca.gov.tw/sp-trwa-list-1.html"
+MAC_COUNTRIES = {"中國大陸", "香港", "澳門", "台灣"}  # levels set by 陸委會, not on the BOCA page
+_BOCA_LEVEL = {"第一級": "gray", "第二級": "yellow", "第三級": "orange", "第四級": "red"}
+
+
+def parse_boca_levels(html, countries):
+    """Country-wide level per country from the BOCA list page (first row whose area cell
+    is just the country name). 未發布 -> 'none'. Countries not found are omitted."""
+    text = re.sub(r"<[^>]+>", "\n", html)
+    cells = [c.strip() for c in text.split("\n") if c.strip()]
+    found = {}
+    for i in range(len(cells) - 2):
+        for zh in countries:
+            if zh in found or not cells[i].startswith(zh):
+                continue
+            if not re.fullmatch(re.escape(zh) + r"\s+[A-Za-z .]+", cells[i + 1]):
+                continue
+            lvl = cells[i + 2]
+            if lvl[:3] in _BOCA_LEVEL:
+                found[zh] = _BOCA_LEVEL[lvl[:3]]
+            elif lvl.startswith("未發布"):
+                found[zh] = "none"
+    return found
+
+
+def _fetch_boca():
+    req = urllib.request.Request(BOCA_LIST_URL, headers={"User-Agent": "Mozilla/5.0"})
+    return urllib.request.urlopen(req, timeout=30).read().decode("utf-8")
+
+
+def refresh_alerts(calendar, today=None, fetch=_fetch_boca):
+    """Return a copy of the calendar with BOCA-sourced alerts re-read from the live page,
+    so the 90-day staleness gate does not silently mute reminders. Fetch failure or an
+    unparseable country keeps the old entry (stays stale -> no push): fail-safe."""
+    today = today or date.today()
+    cal = json.loads(json.dumps(calendar))
+    names = [c for c in cal["alert_levels"] if not c.startswith("_") and c not in MAC_COUNTRIES]
+    try:
+        levels = parse_boca_levels(fetch(), names)
+    except Exception:
+        return cal
+    for name, level in levels.items():
+        cal["alert_levels"][name].update(level=level, checked=today.isoformat())
+    return cal
 
 
 def due_reminders(today=None, calendar=None):

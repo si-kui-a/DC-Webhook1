@@ -102,8 +102,41 @@ def test_push_calendar_reminders_dedups_and_never_raises(monkeypatch):
     cal = {"alert_levels": {"台灣": {"level": "none", "since": None, "checked": None, "source": None}},
            "programs": [_best_program()]}
     monkeypatch.setattr(it.internship_calendar, "load_calendar", lambda: cal)
+    refreshed = []
+    monkeypatch.setattr(it.internship_calendar, "refresh_alerts",
+                        lambda c, t=None: refreshed.append(t) or c)  # no network
     it._push_calendar_reminders("http://hook", date(2027, 2, 10))
     it._push_calendar_reminders("http://hook", date(2027, 2, 11))
+    assert len(refreshed) == 2  # alerts re-read before every due-check
     assert len(sent) == 1  # second run same month is deduplicated
     monkeypatch.setattr(it.internship_calendar, "due_reminders", lambda *a: 1 / 0)
     it._push_calendar_reminders("http://hook", date(2027, 2, 12))  # must not raise
+
+
+BOCA_HTML = """<td>加拿大 Canada</td><td>加拿大 Canada</td><td>第一級：灰色提醒</td>
+<td>加拿大 Canada</td><td>加拿大緬尼托巴省</td><td>第二級：黃色注意</td>
+<td>美國 United States of America</td><td>美國 - 關島 USA - Guam</td><td>未發布旅遊警示分級</td>
+<td>美國 United States of America</td><td>美國 USA</td><td>第三級：橙色避免前往</td>"""
+
+
+def test_parse_boca_levels_takes_country_wide_row_only():
+    got = ic.parse_boca_levels(BOCA_HTML, ["加拿大", "美國", "日本"])
+    assert got == {"加拿大": "gray", "美國": "orange"}  # region rows ignored; missing country omitted
+
+
+def test_refresh_alerts_updates_stale_and_fails_safe():
+    old = {"alert_levels": {"加拿大": {"level": "yellow", "checked": "2026-01-01"},
+                            "中國大陸": {"level": "orange", "checked": "2026-01-01"}}}
+    today = date(2027, 7, 10)
+    new = ic.refresh_alerts(old, today, fetch=lambda: BOCA_HTML)
+    assert new["alert_levels"]["加拿大"] == {"level": "gray", "checked": "2027-07-10"}
+    assert new["alert_levels"]["中國大陸"]["checked"] == "2026-01-01"  # MAC-owned, untouched
+    assert old["alert_levels"]["加拿大"]["level"] == "yellow"  # input not mutated
+    broken = ic.refresh_alerts(old, today, fetch=lambda: 1 / 0)
+    assert broken == old and ic.alert_is_stale(broken["alert_levels"]["加拿大"], today)
+
+
+def test_gri_is_pushed_in_july_with_fresh_alert():
+    cal = ic.load_calendar()
+    cal = ic.refresh_alerts(cal, date(2027, 7, 10), fetch=lambda: BOCA_HTML)
+    assert [r["id"] for r, _ in ic.due_reminders(date(2027, 7, 10), cal)] == ["nstc-mitacs-gri"]

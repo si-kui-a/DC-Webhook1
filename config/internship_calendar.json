@@ -1,0 +1,97 @@
+{
+  "_comment": "定期開放實習專案日曆（零 AI：欄位由人工查證填入，評級由 jobs/internship_calendar.py 規則計算）。pay_quote 必須是官方頁面原文；官方沒寫就填 null 並把 pay_tier 設為 reference 或 none。",
+  "alert_levels": {
+    "_comment": "旅遊警示：陸港澳由陸委會認定，其餘由外交部領事事務局。level: none/gray/yellow/orange/red；checked=null 代表尚未對官方頁核對。",
+    "中國大陸": {"level": "orange", "since": "2024-06-27", "checked": null, "source": "https://www.mac.gov.tw/"},
+    "香港": {"level": "orange", "since": "2024-06-27", "checked": null, "source": "https://www.mac.gov.tw/"},
+    "澳門": {"level": "orange", "since": "2024-06-27", "checked": null, "source": "https://www.mac.gov.tw/"},
+    "台灣": {"level": "none", "since": null, "checked": null, "source": null}
+  },
+  "programs": [
+    {
+      "id": "ec-blue-book",
+      "name": "歐盟執委會 Blue Book 實習",
+      "employer_type": "intl_org",
+      "url": "https://traineeships.ec.europa.eu/calendar-sessions_en",
+      "country": "比利時",
+      "open_months": [7, 2],
+      "open_note": "3 月場次 7 月中至 9 月初受理；10 月場次 2 月受理（後者依週期推測）",
+      "pay_tier": "confirmed",
+      "pay_quote": "月津貼 €1,538.16（eu-careers.europa.eu traineeships 頁）",
+      "taiwan_eligibility": "restricted",
+      "eligibility_note": "歐盟公民可申請；非歐盟國籍僅少量名額、限特定部門",
+      "checked": "2026-12-11"
+    },
+    {
+      "id": "oecd-internship",
+      "name": "OECD 實習計畫",
+      "employer_type": "intl_org",
+      "url": "https://www.oecd.org/en/about/careers/internships.html",
+      "country": "法國",
+      "open_months": [3, 9],
+      "open_note": "全年收件，職缺 3 月與 9 月公布",
+      "pay_tier": "none",
+      "pay_quote": null,
+      "taiwan_eligibility": "conditional",
+      "eligibility_note": "以會員國國民為主；非會員國僅限特定計畫與附屬機構（IEA、NEA、FATF、ITF）",
+      "checked": "2026-12-11"
+    },
+    {
+      "id": "worldbank-internship",
+      "name": "世界銀行實習計畫",
+      "employer_type": "intl_org",
+      "url": "https://worldbank.org/internship",
+      "country": "美國",
+      "open_months": [],
+      "open_note": "窗口未查到",
+      "pay_tier": "confirmed",
+      "pay_quote": "competitive hourly salary（官方頁，未列時薪）",
+      "taiwan_eligibility": "unknown",
+      "eligibility_note": "國籍規定未查到",
+      "checked": "2026-12-11"
+    },
+    {
+      "id": "dbs-tw-summer",
+      "name": "星展台灣暑期實習",
+      "employer_type": "employer",
+      "url": "https://www.dbs.com/newsroom/20260311_TW_DBS_HR_summer_internship",
+      "country": "台灣",
+      "open_months": [3],
+      "open_note": "2026 年 3 月 11 日開放，約 8 週、60 多人",
+      "pay_tier": "reference",
+      "pay_quote": null,
+      "taiwan_eligibility": "yes",
+      "eligibility_note": "台灣在地招募",
+      "checked": "2026-12-11"
+    },
+    {
+      "id": "citi-tw-summer",
+      "name": "花旗台灣暑期分析師實習",
+      "employer_type": "employer",
+      "url": "https://jobs.citi.com/job/taipei/banking-commercial-banking-summer-analyst-taiwan-apac-2027/287/99340948704",
+      "country": "台灣",
+      "open_months": [9, 10, 11],
+      "open_note": "約 10 週、6 月中至 8 月；2027 屆 2026-11-27 截止",
+      "pay_tier": "none",
+      "pay_quote": null,
+      "taiwan_eligibility": "yes",
+      "eligibility_note": "台北職缺",
+      "checked": "2026-12-11"
+    },
+    {
+      "id": "silver-eagle",
+      "name": "銀鷹計畫（國台辦動員陸企暑期實習）",
+      "employer_type": "state_run",
+      "url": "https://news.pts.org.tw/article/761697",
+      "country": "中國大陸",
+      "open_months": [],
+      "open_note": "2025 年 274 名；具統戰性質，僅供風險對照，不推播",
+      "pay_tier": "reference",
+      "pay_quote": null,
+      "taiwan_eligibility": "yes",
+      "eligibility_note": "食宿全包、每日補貼人民幣 100 元（公視報導，非官方頁）",
+      "risk_flags": ["兩岸條例第33條之1", "統戰", "留置盤查風險"],
+      "checked": "2026-12-11"
+    }
+  ]
+}

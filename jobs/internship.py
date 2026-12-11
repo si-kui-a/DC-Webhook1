@@ -16,7 +16,10 @@ from scrapers import internship_internsg
 from scrapers import internship_absolventa
 from scrapers import internship_dgpa
 from scrapers import internship_util
+from jobs import internship_calendar
 from jobs.paths import SOURCE_HEALTH_PATH
+
+CALENDAR_SOURCE_ID = "internship_calendar"
 
 logger = logging.getLogger("main")
 
@@ -142,6 +145,38 @@ def _push_internship_style_batch(
                 db.mark_published(item["item_id"])
 
 
+def _push_calendar_reminders(webhook_url: str, today=None):
+    """Zero-AI: one-month-ahead reminder for push-eligible calendar programs.
+    Deduplicated through the items table (one row per program per window month),
+    so repeated runs the same month never resend. Never raises into the main run."""
+    try:
+        due = internship_calendar.due_reminders(today)
+        if not due:
+            return
+        db.upsert_source(CALENDAR_SOURCE_ID, "實習開窗日曆", "internship", "")
+        lines, items = ["*📅 下月開放的定期實習*", ""], []
+        for rating, program in due:
+            month_key = (today or datetime.now()).strftime("%Y-%m")
+            item = db.insert_item_if_new(
+                source_id=CALENDAR_SOURCE_ID, title=program["name"], summary=None,
+                url=f"{program['url']}#remind-{month_key}", published_at=None)
+            if item is None:
+                continue
+            items.append(item)
+            lines.append(internship_calendar.format_reminder(rating, program))
+        if not items:
+            return
+        embed = build_embed(title="📅 實習開窗提醒", description="\n".join(lines), url="", footer="實習日曆（零 AI 規則評級）")
+        ok, status, err = send_webhook(webhook_url, embed)
+        if ok:
+            for item in items:
+                db.mark_published(item["item_id"])
+        else:
+            logger.error("實習開窗提醒推播失敗: HTTP %s %s", status, err)
+    except Exception as e:  # reminder must never break the daily scrape
+        logger.error("實習開窗提醒失敗: %s", e)
+
+
 def run_internship():
     """台灣實習頻道+台灣求職頻道(2026-07-31新增求職頻道，使用者確認)：
     兩個頻道共用INTERNSHIP_REGISTRY同一批來源，同一次fetch分類成兩桶
@@ -157,6 +192,9 @@ def run_internship():
     if not internship_webhook and not job_search_webhook:
         logger.error("缺少環境變數 %s 與 %s，跳過實習/求職批次", INTERNSHIP_WEBHOOK_ENV, JOB_SEARCH_WEBHOOK_ENV)
         return
+
+    if internship_webhook:
+        _push_calendar_reminders(internship_webhook)
 
     internship_util.invalidate_cache()
     is_first_run = all(db.count_items_for_source(info[2]) == 0 for info in INTERNSHIP_REGISTRY.values())

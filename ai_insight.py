@@ -25,7 +25,6 @@ ALLOWED_SENTIMENTS = ("利多", "利空", "中性")
 TIMEOUT_SECONDS = 30
 
 # Retry rules live in gemini_client.py (shared with resume_matcher.py).
-_with_retry = gemini_client.with_retry
 
 
 # ── GPT備援(僅供非交易用途:翻譯/情緒判斷、頻道彙整、大總結) ──────────────
@@ -58,11 +57,7 @@ def _call_openai_json_text(prompt: str, temperature: float, timeout: int) -> str
         method="POST",
     )
 
-    def _do():
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-
-    data = _with_retry(_do)
+    data = gemini_client.post_json(req, timeout)
     return data["choices"][0]["message"]["content"]
 
 

@@ -135,6 +135,34 @@
       "taiwan_eligibility": "yes",
       "eligibility_note": "本國 15～30 歲青年",
       "checked": "2026-12-11"
+    },
+    {
+      "id": "taipei-youth-overseas",
+      "name": "臺北市青年局 青年海外實習計畫",
+      "employer_type": "government",
+      "url": "https://www.taipei-yoip.com",
+      "country": "多國",
+      "open_months": [2],
+      "open_note": "115 年期 2026-02-25～03-02 報名（約一週）；116 年期尚未公布，月份依上年度推測",
+      "pay_tier": "reference",
+      "pay_quote": null,
+      "taiwan_eligibility": "conditional",
+      "eligibility_note": "中華民國國籍，申請時在臺北市設籍、就學或就業，18～45 歲；新聞稿稱有機票補助與每月實習生活津貼，金額未見（需看簡章）",
+      "checked": "2026-12-11"
+    },
+    {
+      "id": "icdf-youth-overseas",
+      "name": "國合會 大專青年海外技術協助服務計畫（實習志工）",
+      "employer_type": "government",
+      "url": "https://www.icdf.org.tw",
+      "country": "多國",
+      "open_months": [2, 3],
+      "open_note": "115 年期 2026-02-23～03-31，經合作學校申請；當年 8 月赴海外至隔年 1 月；116 年期尚未公布，月份依上年度推測",
+      "pay_tier": "none",
+      "pay_quote": null,
+      "taiwan_eligibility": "conditional",
+      "eligibility_note": "須為合作學校在學學生、年滿 20 歲、通英文或西語；津貼與機票未查到短期實習志工的官方條文（長期志工的條件不能套用）",
+      "checked": "2026-12-11"
     }
   ]
 }

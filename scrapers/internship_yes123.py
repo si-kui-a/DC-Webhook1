@@ -16,6 +16,7 @@ work_type，沒有像MOL/104/518那樣的職缺描述摘要，_filter_text只能
 import time
 
 import requests
+from scrapers.http_common import BROWSER_UA
 import truststore
 from bs4 import BeautifulSoup
 
@@ -29,10 +30,7 @@ BASE_URL = "https://www.yes123.com.tw/wk_index/"
 SEARCH_KEYWORD = "實習"
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    ),
+    "User-Agent": BROWSER_UA,
     "Content-Type": "application/x-www-form-urlencoded",
     "Referer": "https://www.yes123.com.tw/",
 }

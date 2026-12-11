@@ -17,6 +17,7 @@ internship_util.passes_profile_filters()(跳過關鍵字計分，只套用學校
 import time
 
 import requests
+from scrapers.http_common import BROWSER_UA
 import truststore
 
 truststore.inject_into_ssl()
@@ -28,10 +29,7 @@ API_URL = "https://rich.yda.gov.tw/api/job/job001/search"
 PAGE_SIZE = 50
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    ),
+    "User-Agent": BROWSER_UA,
     "Content-Type": "application/json",
     "Referer": "https://rich.yda.gov.tw/job/job-search",
     "Origin": "https://rich.yda.gov.tw",

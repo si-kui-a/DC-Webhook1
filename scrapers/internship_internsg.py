@@ -14,6 +14,7 @@ from __future__ import annotations
 import time
 
 import requests
+from scrapers.http_common import BROWSER_UA, get_text
 import truststore
 from bs4 import BeautifulSoup
 
@@ -26,10 +27,7 @@ LIST_URL = "https://www.internsg.com/jobs/{page}/"
 PAGES_PER_RUN = 3
 PAUSE_SECONDS = 1.0
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    ),
+    "User-Agent": BROWSER_UA,
 }
 MAX_RETRIES = 3
 BASE_BACKOFF_SECONDS = 3
@@ -37,17 +35,7 @@ TIMEOUT_SECONDS = 15
 
 
 def _get(url: str) -> str:
-    for attempt in range(MAX_RETRIES):
-        try:
-            resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT_SECONDS)
-            resp.raise_for_status()
-            resp.encoding = "utf-8"
-            return resp.text
-        except requests.RequestException:
-            if attempt == MAX_RETRIES - 1:
-                raise
-            time.sleep(BASE_BACKOFF_SECONDS * (2 ** attempt))
-    return ""  # pragma: no cover
+    return get_text(url, HEADERS, TIMEOUT_SECONDS, MAX_RETRIES, BASE_BACKOFF_SECONDS)
 
 
 def _text(node) -> str:

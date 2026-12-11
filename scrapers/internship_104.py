@@ -20,6 +20,7 @@ import time
 import urllib.parse
 
 import requests
+from scrapers.http_common import BROWSER_UA
 
 SOURCE_ID = "internship.104.jobbank"
 SOURCE_NAME = "104人力銀行(關鍵字:實習)"
@@ -30,10 +31,7 @@ PAGES_PER_RUN = 3
 PAGE_SIZE = 20
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    ),
+    "User-Agent": BROWSER_UA,
     # HTTP header只能是latin-1可編碼字元，中文關鍵字須URL-encode後才能放進
     # Referer(2026-07-31實測踩過UnicodeEncodeError)。
     "Referer": f"https://www.104.com.tw/jobs/search/?keyword={urllib.parse.quote(SEARCH_KEYWORD)}",

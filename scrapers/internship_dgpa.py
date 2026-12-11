@@ -21,6 +21,7 @@ import xml.etree.ElementTree as ET
 from datetime import date, datetime
 
 import requests
+from scrapers.http_common import BROWSER_UA
 import truststore
 
 truststore.inject_into_ssl()
@@ -31,10 +32,7 @@ SOURCE_NAME = "事求人(人事行政總處)公部門約聘僱/臨時"
 FEED_URL = "https://web3.dgpa.gov.tw/WANT03FRONT/AP/WANTF00003.aspx?GETJOB=Y"
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    ),
+    "User-Agent": BROWSER_UA,
 }
 
 MAX_RETRIES = 3

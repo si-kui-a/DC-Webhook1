@@ -1,4 +1,5 @@
-"""Shared HTTP bits for scrapers: one browser User-Agent and one retrying text fetch."""
+"""online-only: live scraper fetches, nothing to cache offline.
+Shared HTTP bits for scrapers: one browser User-Agent and one retrying text fetch."""
 from __future__ import annotations
 
 import time

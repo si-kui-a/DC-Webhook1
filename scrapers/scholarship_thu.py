@@ -8,6 +8,7 @@ import logging
 from urllib.parse import urljoin
 
 import requests
+from scrapers.http_common import BROWSER_UA
 from bs4 import BeautifulSoup
 
 logger = logging.getLogger("scrapers.scholarship_thu")
@@ -18,10 +19,7 @@ SOURCE_NAME = "東海大學獎助學金"
 LIST_URL = "http://fsis.thu.edu.tw/wwwstud/frontend/Scholarship.php"
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    )
+    "User-Agent": BROWSER_UA,
 }
 
 

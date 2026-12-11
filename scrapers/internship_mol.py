@@ -20,6 +20,7 @@ API本身不支援伺服器端關鍵字/offset篩選(已實測limit/offset/keywo
 import time
 
 import requests
+from scrapers.http_common import BROWSER_UA
 import truststore
 
 truststore.inject_into_ssl()
@@ -30,10 +31,7 @@ SOURCE_NAME = "台灣就業通(勞動部)全國職缺"
 API_URL = "https://apiservice.mol.gov.tw/OdService/rest/datastore/A17000000J-030144-VAL"
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    )
+    "User-Agent": BROWSER_UA,
 }
 
 MAX_RETRIES = 3

@@ -5,7 +5,13 @@
     "中國大陸": {"level": "orange", "since": "2024-06-27", "checked": "2026-12-11", "source": "https://www.mac.gov.tw/News.aspx?n=E0243AD02975213D&sms=EF1DC35EB9749B36"},
     "香港": {"level": "orange", "since": "2024-06-27", "checked": "2026-12-11", "source": "https://www.mac.gov.tw/News.aspx?n=E0243AD02975213D&sms=EF1DC35EB9749B36"},
     "澳門": {"level": "orange", "since": "2024-06-27", "checked": "2026-12-11", "source": "https://www.mac.gov.tw/News.aspx?n=E0243AD02975213D&sms=EF1DC35EB9749B36"},
-    "台灣": {"level": "none", "since": null, "checked": null, "source": null}
+    "台灣": {"level": "none", "since": null, "checked": null, "source": null},
+    "加拿大": {"level": "gray", "since": null, "checked": "2026-12-11", "source": "https://www.boca.gov.tw/sp-trwa-list-1.html"},
+    "法國": {"level": "gray", "since": null, "checked": "2026-12-11", "source": "https://www.boca.gov.tw/sp-trwa-list-1.html"},
+    "德國": {"level": "gray", "since": null, "checked": "2026-12-11", "source": "https://www.boca.gov.tw/sp-trwa-list-1.html"},
+    "日本": {"level": "gray", "since": null, "checked": "2026-12-11", "source": "https://www.boca.gov.tw/sp-trwa-list-1.html"},
+    "美國": {"level": "gray", "since": null, "checked": "2026-12-11", "source": "https://www.boca.gov.tw/sp-trwa-list-1.html"},
+    "比利時": {"level": "yellow", "since": null, "checked": "2026-12-11", "source": "https://www.boca.gov.tw/sp-trwa-list-1.html"}
   },
   "programs": [
     {
@@ -100,6 +106,34 @@
         {"name": "中國銀行", "evidence": "press_named", "pay_known": true, "position_info": "none", "core_work": "no"},
         {"name": "昆山農商行（報導文字被截斷，全名待核對）", "evidence": "unverified", "pay_known": true, "position_info": "none", "core_work": "no"}
       ],
+      "checked": "2026-12-11"
+    },
+    {
+      "id": "nstc-mitacs-gri",
+      "name": "國科會×Mitacs 全球鏈結研究實習（GRI，赴加拿大）",
+      "employer_type": "government",
+      "url": "https://management.ntu.edu.tw/en/IB/board/detail/sn/21081",
+      "country": "加拿大",
+      "open_months": [8],
+      "open_note": "2027 年期 8/5～9/16（太平洋時間）受理，實習 5～10 月共 12 週；每年 8 月開放",
+      "pay_tier": "confirmed",
+      "pay_quote": "Mitacs 生活津貼＋國科會另補 NT$30,000（國研院公告，臺大國企系轉載）",
+      "taiwan_eligibility": "yes",
+      "eligibility_note": "臺灣各大專院校大三以上、中華民國國籍",
+      "checked": "2026-12-11"
+    },
+    {
+      "id": "moe-youth-dream",
+      "name": "教育部青年百億海外圓夢基金（海外翱翔組）",
+      "employer_type": "government",
+      "url": "https://twpathfinder.org",
+      "country": "多國",
+      "open_months": [],
+      "open_note": "依梯次公告，無固定月份；報名需登入平臺",
+      "pay_tier": "reference",
+      "pay_quote": "經費補助（見習／培訓／交流），非薪資；金額以各案公告為準",
+      "taiwan_eligibility": "yes",
+      "eligibility_note": "本國 15～30 歲青年",
       "checked": "2026-12-11"
     }
   ]

@@ -150,7 +150,8 @@ def _push_calendar_reminders(webhook_url: str, today=None):
     Deduplicated through the items table (one row per program per window month),
     so repeated runs the same month never resend. Never raises into the main run."""
     try:
-        due = internship_calendar.due_reminders(today)
+        cal = internship_calendar.refresh_alerts(internship_calendar.load_calendar(), today)
+        due = internship_calendar.due_reminders(today, cal)
         if not due:
             return
         db.upsert_source(CALENDAR_SOURCE_ID, "實習開窗日曆", "internship", "")

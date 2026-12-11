@@ -32,6 +32,7 @@ TARGETS = [
     ("scrapers.internship_gift", "fetch"),
     ("scrapers.internship_internsg", "fetch"),
     ("scrapers.internship_absolventa", "fetch"),
+    ("scrapers.internship_dgpa", "fetch"),
     ("scrapers.scholarship_moe", "fetch"),
     ("scrapers.scholarship_thu", "fetch"),
     ("scrapers.scholarship_efg", "fetch"),

@@ -14,6 +14,7 @@ from scrapers import internship_yes123
 from scrapers import internship_gift
 from scrapers import internship_internsg
 from scrapers import internship_absolventa
+from scrapers import internship_dgpa
 from scrapers import internship_util
 from jobs.paths import SOURCE_HEALTH_PATH
 
@@ -47,6 +48,8 @@ INTERNSHIP_REGISTRY = {
     "internship_internsg": (internship_internsg.fetch, internship_internsg.SOURCE_NAME, internship_internsg.SOURCE_ID, False),
     # 2026-12-09 B3 德語區：德國實習列表，只用職稱篩選(詳細頁側欄會帶進別筆的 Praktikum)
     "internship_absolventa": (internship_absolventa.fetch, internship_absolventa.SOURCE_NAME, internship_absolventa.SOURCE_ID, False),
+    # 2026-12-11 公部門約聘僱/臨時/工讀(事求人開放資料)：官方用語非「實習」，跳過關鍵字門檻
+    "internship_dgpa": (internship_dgpa.fetch, internship_dgpa.SOURCE_NAME, internship_dgpa.SOURCE_ID, True),
 }
 INTERNSHIP_WEBHOOK_ENV = "WEBHOOK_INTERNSHIP"
 INTERNSHIP_FIRST_RUN_CAP = 20
@@ -186,8 +189,11 @@ def run_internship():
 
         internship_for_source = []
         job_search_for_source = []
-        internship_cap = INTERNSHIP_FIRST_RUN_CAP if is_first_run else None
-        job_search_cap = JOB_SEARCH_FIRST_RUN_CAP if is_first_run else None
+        # 新加入的來源(資料庫裡還沒有它的任何項目)也視為首次執行：否則公部門
+        # 這類一次數百筆的來源會在上線第一天洗版(2026-12-11)。
+        source_first_run = is_first_run or db.count_items_for_source(source_id) == 0
+        internship_cap = INTERNSHIP_FIRST_RUN_CAP if source_first_run else None
+        job_search_cap = JOB_SEARCH_FIRST_RUN_CAP if source_first_run else None
         internship_pushed = 0
         job_search_pushed = 0
 

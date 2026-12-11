@@ -7,6 +7,7 @@ A program is push-eligible only when pay is officially confirmed, match is A/B,
 safety is A/B and there are no risk flags.
 """
 import json
+from datetime import date
 from pathlib import Path
 
 CALENDAR_PATH = Path(__file__).resolve().parent.parent / "config" / "internship_calendar.json"
@@ -25,13 +26,29 @@ def load_calendar(path=CALENDAR_PATH):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def safety_grade(program, alerts):
-    """Return (grade, label). Unknown destination -> ('?', '未評')."""
+ALERT_STALE_DAYS = 90
+
+
+def alert_is_stale(entry, today=None):
+    """A non-'none' alert never checked, or checked > 90 days ago, must show 待核對."""
+    if entry["level"] == "none":
+        return False
+    if not entry.get("checked"):
+        return True
+    today = today or date.today()
+    return (today - date.fromisoformat(entry["checked"])).days > ALERT_STALE_DAYS
+
+
+def safety_grade(program, alerts, today=None):
+    """Return (grade, label). Unknown destination -> ('?', '未評'); stale -> label + 待核對."""
     entry = alerts.get(program["country"])
     if entry is None:
         return "?", "未評"
     level = entry["level"]
-    return SAFETY_GRADE[level], ALERT_LABEL[level]
+    label = ALERT_LABEL[level]
+    if alert_is_stale(entry, today):
+        label += "（待核對）"
+    return SAFETY_GRADE[level], label
 
 
 def match_grade(program):
@@ -45,16 +62,54 @@ def match_grade(program):
     return grade, score
 
 
-def rate(program, alerts):
-    s_grade, s_label = safety_grade(program, alerts)
+RELIABILITY_BY_EVIDENCE = {"official": "A", "press_named": "C", "unverified": "D"}
+
+
+def rate_host(host, safety):
+    """Per-host grades. reliability: how the host/position is evidenced.
+    worth: pay known (+1), documented position (+1), real core work (+2); cap C if no position data.
+    Hosts without position data are never graded above C and say so."""
+    reliability = RELIABILITY_BY_EVIDENCE[host["evidence"]]
+    score = (1 if host.get("pay_known") else 0)
+    score += 1 if host.get("position_info") == "documented" else 0
+    score += {"yes": 2, "unknown": 0, "no": 0}[host.get("core_work", "unknown")]
+    worth = "B" if score >= 3 else "C" if score >= 2 else "D"
+    position = "有職位資料" if host.get("position_info") == "documented" else "無公開職位資料，無法逐職位評級"
+    return {"name": host["name"], "safety": safety, "reliability": reliability,
+            "worth": worth, "position": position}
+
+
+def rate(program, alerts, today=None):
+    s_grade, s_label = safety_grade(program, alerts, today)
     m_grade, m_score = match_grade(program)
+    stale = s_label.endswith("（待核對）")
     push = (program["pay_tier"] == "confirmed" and m_grade in ("A", "B")
-            and s_grade in ("A", "B") and not program.get("risk_flags"))
-    return {"id": program["id"], "name": program["name"], "safety": s_grade,
-            "safety_label": s_label, "match": m_grade, "match_score": m_score,
-            "pay": PAY_TIER_LABEL[program["pay_tier"]], "push": push}
+            and s_grade in ("A", "B") and not program.get("risk_flags") and not stale)
+    result = {"id": program["id"], "name": program["name"], "safety": s_grade,
+              "safety_label": s_label, "match": m_grade, "match_score": m_score,
+              "pay": PAY_TIER_LABEL[program["pay_tier"]], "push": push}
+    if program.get("hosts"):
+        result["hosts"] = [rate_host(h, s_grade) for h in program["hosts"]]
+    return result
 
 
-def rate_all(calendar=None):
+def rate_all(calendar=None, today=None):
     cal = calendar or load_calendar()
-    return [rate(p, cal["alert_levels"]) for p in cal["programs"]]
+    return [rate(p, cal["alert_levels"], today) for p in cal["programs"]]
+
+
+def due_reminders(today=None, calendar=None):
+    """Push-eligible programs whose window opens next month (one-month-ahead reminder)."""
+    today = today or date.today()
+    next_month = today.month % 12 + 1
+    cal = calendar or load_calendar()
+    by_id = {p["id"]: p for p in cal["programs"]}
+    return [(r, by_id[r["id"]]) for r in rate_all(cal, today)
+            if r["push"] and next_month in by_id[r["id"]]["open_months"]]
+
+
+def format_reminder(rating, program):
+    """One Discord line: both grades + alert label + pay tier + official URL."""
+    return (f"• [{program['name']}]({program['url']})｜{program['country']}｜"
+            f"安全 {rating['safety']}（{rating['safety_label']}）｜匹配 {rating['match']}｜"
+            f"薪資 {rating['pay']}｜{program['open_note']}")

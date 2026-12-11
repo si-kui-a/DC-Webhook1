@@ -2,9 +2,9 @@
   "_comment": "定期開放實習專案日曆（零 AI：欄位由人工查證填入，評級由 jobs/internship_calendar.py 規則計算）。pay_quote 必須是官方頁面原文；官方沒寫就填 null 並把 pay_tier 設為 reference 或 none。",
   "alert_levels": {
     "_comment": "旅遊警示：陸港澳由陸委會認定，其餘由外交部領事事務局。level: none/gray/yellow/orange/red；checked=null 代表尚未對官方頁核對。",
-    "中國大陸": {"level": "orange", "since": "2024-06-27", "checked": null, "source": "https://www.mac.gov.tw/"},
-    "香港": {"level": "orange", "since": "2024-06-27", "checked": null, "source": "https://www.mac.gov.tw/"},
-    "澳門": {"level": "orange", "since": "2024-06-27", "checked": null, "source": "https://www.mac.gov.tw/"},
+    "中國大陸": {"level": "orange", "since": "2024-06-27", "checked": "2026-12-11", "source": "https://www.mac.gov.tw/News.aspx?n=E0243AD02975213D&sms=EF1DC35EB9749B36"},
+    "香港": {"level": "orange", "since": "2024-06-27", "checked": "2026-12-11", "source": "https://www.mac.gov.tw/News.aspx?n=E0243AD02975213D&sms=EF1DC35EB9749B36"},
+    "澳門": {"level": "orange", "since": "2024-06-27", "checked": "2026-12-11", "source": "https://www.mac.gov.tw/News.aspx?n=E0243AD02975213D&sms=EF1DC35EB9749B36"},
     "台灣": {"level": "none", "since": null, "checked": null, "source": null}
   },
   "programs": [
@@ -91,6 +91,15 @@
       "taiwan_eligibility": "yes",
       "eligibility_note": "食宿全包、每日補貼人民幣 100 元（公視報導，非官方頁）",
       "risk_flags": ["兩岸條例第33條之1", "統戰", "留置盤查風險"],
+      "hosts_note": "單位名稱僅見於台北時報 2025-07-21 報導；各單位實際提供的職位無公開資料；未查美方制裁/1260H 名單，不下結論。evidence: official=官方頁載明 / press_named=僅媒體點名 / unverified=未證實；core_work 依台北時報（不太可能接觸核心業務）與自由時報（無所事事、統戰花瓶）",
+      "hosts": [
+        {"name": "中國旅遊集團", "evidence": "press_named", "pay_known": true, "position_info": "none", "core_work": "no"},
+        {"name": "中國農業發展集團", "evidence": "press_named", "pay_known": true, "position_info": "none", "core_work": "no"},
+        {"name": "中國建築集團", "evidence": "press_named", "pay_known": true, "position_info": "none", "core_work": "no"},
+        {"name": "中國農業銀行", "evidence": "press_named", "pay_known": true, "position_info": "none", "core_work": "no"},
+        {"name": "中國銀行", "evidence": "press_named", "pay_known": true, "position_info": "none", "core_work": "no"},
+        {"name": "昆山農商行（報導文字被截斷，全名待核對）", "evidence": "unverified", "pay_known": true, "position_info": "none", "core_work": "no"}
+      ],
       "checked": "2026-12-11"
     }
   ]

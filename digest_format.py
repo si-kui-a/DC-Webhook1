@@ -51,20 +51,41 @@ def _group_by_category(points: list[dict]) -> list[tuple[str, list[dict]]]:
     return [(cat, groups[cat]) for cat in order]
 
 
+def _field_value(pts: list[dict]) -> tuple[str, list[dict]]:
+    """依序塞入重點直到逼近field上限，回傳(value, 塞不下的重點)。
+    以整則重點為單位切，不從中間截斷：舊作法截斷會切壞來源網址，且被切掉的
+    重點不會計入「因篇幅省略」。第一則即使本身超長也收，並以…截斷。"""
+    lines: list[str] = []
+    used = 0
+    for i, p in enumerate(pts):
+        text = _point_to_lines(p)
+        extra = len(text) + (1 if lines else 0)
+        if lines and used + extra > FIELD_VALUE_MAX:
+            return "\n".join(lines), pts[i:]
+        lines.append(text)
+        used += extra
+    value = "\n".join(lines)
+    if len(value) > FIELD_VALUE_MAX:
+        value = value[: FIELD_VALUE_MAX - 1].rstrip() + "…"
+    return value, []
+
+
 def _fit_groups(groups: list[tuple[str, list[dict]]], budget: int) -> tuple[list[dict], list[tuple[str, list[dict]]]]:
     """貪婪把分類塞進budget,回傳(已收錄的field清單, 還沒收錄的分類清單)。
-    至少收錄第一個分類(即使超過budget也收,避免完全空白的訊息)。"""
+    至少收錄第一個分類(即使超過budget也收,避免完全空白的訊息)。
+    同分類重點超過單一field上限時，多出的重點以同分類名留在「還沒收錄」清單，
+    由下一則embed接續，最後仍裝不下的才計入省略數。"""
     fields = []
     used = 0
     for i, (cat, pts) in enumerate(groups):
-        value = "\n".join(_point_to_lines(p) for p in pts)
-        if len(value) > FIELD_VALUE_MAX:
-            value = value[: FIELD_VALUE_MAX - 6].rstrip() + "…(略)"
+        value, spill = _field_value(pts)
         cost = len(cat) + len(value)
         if fields and used + cost > budget:
             return fields, groups[i:]
         fields.append({"name": cat[:256], "value": value})
         used += cost
+        if spill:
+            return fields, [(cat, spill)] + groups[i + 1:]
     return fields, []
 
 

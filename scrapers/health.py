@@ -40,3 +40,8 @@ def record(path: str | Path, source_id: str, status: str, *, item_count: int = 0
             pass
         raise
     return entry
+
+def record_validated(path: str | Path, source_id: str, report, accepted: list) -> dict:
+    """Record the health of a fetch that passed validate_items(); `accepted` is report.accepted."""
+    status = "PARTIAL" if report.rejected else ("EMPTY_VALID" if not accepted else "SUCCESS")
+    return record(path, source_id, status, item_count=len(accepted), rejected_count=report.rejected)

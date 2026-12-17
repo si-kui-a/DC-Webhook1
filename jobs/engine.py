@@ -10,7 +10,7 @@ import notify_telegram
 from push_webhook import build_embed, send_webhook
 from scrapers import tsmc, fed, etf0050, macro_fred, twse_financials
 from scrapers.contracts import validate_items
-from scrapers.health import record as record_source_health
+from scrapers.health import record as record_source_health, record_validated
 from jobs.paths import SOURCE_HEALTH_PATH
 
 logger = logging.getLogger("main")
@@ -109,8 +109,7 @@ def run_source(key: str):
     if report.rejected:
         logger.warning(f"[{key}] PARTIAL: rejected={report.rejected} errors={report.errors[:3]}")
         _record_summary(key, how, f"PARTIAL rejected={report.rejected}")
-    health_status = "PARTIAL" if report.rejected else ("EMPTY_VALID" if not raw_items else "SUCCESS")
-    record_source_health(SOURCE_HEALTH_PATH, source_id, health_status, item_count=len(raw_items), rejected_count=report.rejected)
+    record_validated(SOURCE_HEALTH_PATH, source_id, report, raw_items)
     db.record_fetch_success(source_id)
 
     if not raw_items:

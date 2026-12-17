@@ -26,3 +26,13 @@ def get_text(url: str, headers: dict, timeout: int = 15, retries: int = 3,
                 raise
             time.sleep(backoff * (2 ** attempt))
     return ""  # pragma: no cover
+
+
+def fetch_listing_pages(get, list_url: str, parse_listing, pages: int, pause: float) -> list[dict]:
+    """Fetch list_url.format(page=1..pages), parse each, de-duplicate by item url."""
+    seen: dict[str, dict] = {}
+    for page in range(1, pages + 1):
+        for item in parse_listing(get(list_url.format(page=page))):
+            seen.setdefault(item["url"], item)
+        time.sleep(pause)
+    return list(seen.values())

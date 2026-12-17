@@ -58,3 +58,19 @@ def test_post_json_shared_by_gemini_and_gpt():
     import ai_insight
     import gemini_client
     assert ai_insight.gemini_client.post_json is gemini_client.post_json
+
+
+def test_record_validated_status_and_fetch_listing_pages(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+    from scrapers import health
+    p = tmp_path / "h.json"
+    health.record_validated(p, "a", SimpleNamespace(rejected=2), [1])
+    health.record_validated(p, "b", SimpleNamespace(rejected=0), [])
+    health.record_validated(p, "c", SimpleNamespace(rejected=0), [1])
+    s = json.loads(p.read_text(encoding="utf-8"))["sources"]
+    assert [s[k]["status"] for k in "abc"] == ["PARTIAL", "EMPTY_VALID", "SUCCESS"]
+    monkeypatch.setattr(http_common.time, "sleep", lambda s: None)
+    got = http_common.fetch_listing_pages(
+        lambda u: u, "p{page}", lambda t: [{"url": "x"}, {"url": t}], 2, 0)
+    assert [i["url"] for i in got] == ["x", "p1", "p2"]

@@ -6,7 +6,7 @@ from datetime import datetime
 import db
 from push_webhook import build_embed, send_webhook
 from scrapers.contracts import validate_items
-from scrapers.health import record as record_source_health
+from scrapers.health import record as record_source_health, record_validated
 from scrapers import internship_mol
 from scrapers import internship_104
 from scrapers import internship_rich
@@ -225,8 +225,7 @@ def run_internship():
         raw_items = report.accepted
         if report.rejected:
             logger.warning("[%s] PARTIAL rejected=%d errors=%s", key, report.rejected, report.errors[:3])
-        health_status = "PARTIAL" if report.rejected else ("EMPTY_VALID" if not raw_items else "SUCCESS")
-        record_source_health(SOURCE_HEALTH_PATH, source_id, health_status, item_count=len(raw_items), rejected_count=report.rejected)
+        record_validated(SOURCE_HEALTH_PATH, source_id, report, raw_items)
         db.record_fetch_success(source_id)
         if not raw_items:
             logger.info("[%s] 無資料", key)

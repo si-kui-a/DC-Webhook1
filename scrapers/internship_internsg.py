@@ -11,10 +11,8 @@ scrapers/internship_internsg.py — InternSG(新加坡實習職缺列表)，2026
 """
 from __future__ import annotations
 
-import time
-
 import requests
-from scrapers.http_common import BROWSER_UA, get_text
+from scrapers.http_common import BROWSER_UA, fetch_listing_pages, get_text
 import truststore
 from bs4 import BeautifulSoup
 
@@ -73,12 +71,7 @@ def parse_listing(html: str) -> list[dict]:
 
 
 def fetch() -> list[dict]:
-    seen: dict[str, dict] = {}
-    for page in range(1, PAGES_PER_RUN + 1):
-        for item in parse_listing(_get(LIST_URL.format(page=page))):
-            seen.setdefault(item["url"], item)
-        time.sleep(PAUSE_SECONDS)
-    return list(seen.values())
+    return fetch_listing_pages(_get, LIST_URL, parse_listing, PAGES_PER_RUN, PAUSE_SECONDS)
 
 
 if __name__ == "__main__":

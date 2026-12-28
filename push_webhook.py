@@ -92,7 +92,9 @@ def send_webhook(webhook_url: str, embed: dict, username: str = "Intel Pusher") 
     429／5xx／連線失敗會重試（最多 MAX_RETRIES 次），最後回傳的狀態碼與
     錯誤是最後一次失敗的真實原因（連線失敗狀態碼為 0），不再一律當成 429。
     """
-    payload = {"username": username, "embeds": [embed]}
+    # parse=[] 讓 @everyone/@here/角色/使用者提及一律不會真的通知（來源標題不可信）
+    payload = {"username": username, "embeds": [embed],
+               "allowed_mentions": {"parse": []}}
     last_status, last_error = 0, "未發送"
 
     for attempt in range(1, MAX_RETRIES + 1):

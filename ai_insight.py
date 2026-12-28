@@ -135,6 +135,12 @@ QUOTE_MAX_CHARS = 60  # 引用片段硬性上限(不管prompt裡怎麼要求AI�
 DIGEST_TIMEOUT_SECONDS = 90  # 多篇文章合併彙整,prompt比單筆翻譯大很多,沿用30秒容易逾時(實測踩過)
 
 
+def _trusted_url(url: str, allowed: set[str]) -> str:
+    """AI 回傳的來源網址只有在「就是輸入文章的網址」時才保留；模型可能被文章內文
+    注入或自行捏造連結，不在輸入集合內一律清空，避免推播出釣魚/捏造連結。"""
+    return url if url in allowed else ""
+
+
 def build_channel_digest(channel_angle: str, items: list[dict]) -> dict | None:
     """
     輸入當天某頻道所有新文章(items需含title/summary/url/source_name),依
@@ -150,6 +156,7 @@ def build_channel_digest(channel_angle: str, items: list[dict]) -> dict | None:
     if not api_key or not items:
         return None
 
+    allowed_urls = {str(i.get("url", "")).strip() for i in items if i.get("url")}
     articles_text = "\n\n".join(
         f"[來源{i + 1}] {item.get('source_name', '')}\n"
         f"標題:{item['title']}\n"
@@ -201,7 +208,7 @@ def build_channel_digest(channel_angle: str, items: list[dict]) -> dict | None:
                 "quote": quote,
                 "source_title": str(p.get("source_title", "")).strip(),
                 "source_name": str(p.get("source_name", "")).strip(),
-                "source_url": str(p.get("source_url", "")).strip(),
+                "source_url": _trusted_url(str(p.get("source_url", "")).strip(), allowed_urls),
             })
         points = [p for p in points if p["point"]]
         if not points:
@@ -281,7 +288,7 @@ def build_meta_summary(angle: str, channel_reports: list[dict]) -> dict | None:
                 "quote": quote,
                 "source_title": str(p.get("source_title", "")).strip(),
                 "source_name": str(p.get("source_name", "")).strip(),
-                "source_url": str(p.get("source_url", "")).strip(),
+                "source_url": "",  # meta input has no article URLs; never trust model links
             })
         points = [p for p in points if p["point"]]
         if not points:

@@ -59,7 +59,8 @@ def snapshots(bars: list[dict]) -> list[dict | None]:
             for t in range(len(bars))]
 
 
-def simulate(pid: str, params: dict, bars: dict[str, list[dict]], snaps: dict[str, list]) -> dict:
+def simulate(pid: str, params: dict, bars: dict[str, list[dict]], snaps: dict[str, list],
+             cost_mult: float = 1.0) -> dict:
     n = len(bars[SYMBOLS[0]])
     cash, pos, equity, pnls, liqs, exposed = START_CASH, {}, [], [], 0, 0
     for d in range(WINDOW, n):
@@ -79,7 +80,7 @@ def simulate(pid: str, params: dict, bars: dict[str, list[dict]], snaps: dict[st
             if ex[0] == "liquidation":
                 pnl, liqs = -margin, liqs + 1
             else:
-                pnl = (price - p["avg_cost"]) * p["quantity"] - R.trade_costs(pid, p, price, d - p["day"])
+                pnl = (price - p["avg_cost"]) * p["quantity"] - cost_mult * R.trade_costs(pid, p, price, d - p["day"])
             cash += margin + pnl
             pnls.append(pnl)
             del pos[sym]
@@ -135,6 +136,43 @@ def pick(rows: list[dict]) -> dict | None:
                                     STRATEGY_ORDER.index(r["strategy"]), r["max_dd"]))
 
 
+def slice_data(bars: dict[str, list[dict]], lo: int, hi: int) -> tuple[dict, dict]:
+    """Bars [lo-WINDOW, hi) with snapshots recomputed; warm-up uses only earlier bars."""
+    sub = {s: v[max(0, lo - WINDOW):hi] for s, v in bars.items()}
+    return sub, {s: snapshots(v) for s, v in sub.items()}
+
+
+def regime(bars: dict[str, list[dict]], lo: int, hi: int, band: float = 0.20) -> str:
+    """Label a test fold by the BTC move over it: bull / bear / range."""
+    ret = bars[SYMBOLS[0]][hi - 1]["close"] / bars[SYMBOLS[0]][lo]["open"] - 1
+    return "bull" if ret > band else "bear" if ret < -band else "range"
+
+
+def walk_forward(pid: str, bars: dict[str, list[dict]], folds: int = 4) -> dict:
+    """Pick params on data before each fold (expanding window), score them only on that fold.
+
+    Fold 0 is training only. `tried` counts every parameter combination evaluated in
+    selection, so the reader can discount the best in-sample result for multiple testing.
+    """
+    n = len(bars[SYMBOLS[0]])
+    edges = [WINDOW + (n - WINDOW) * i // (folds + 1) for i in range(folds + 2)]
+    out, tried = [], 0
+    for i in range(1, folds + 1):
+        lo, hi = edges[i], edges[i + 1]
+        tb, ts = slice_data(bars, 0, lo)
+        rows = [{**c, **simulate(pid, c, tb, ts)} for c in candidates(pid)]
+        tried += len(rows)
+        chosen = pick(rows)
+        entry = {"fold": i, "test": [lo, hi], "regime": regime(bars, lo, hi), "chosen": chosen, "tried": tried}
+        if chosen:
+            xb, xs = slice_data(bars, lo, hi)
+            params = {k: chosen[k] for k in ("strategy", "leverage", "stop_pct", "take_profit_pct")}
+            entry["oos"] = simulate(pid, params, xb, xs)
+            entry["oos_2x_cost"] = simulate(pid, params, xb, xs, cost_mult=2.0)
+        out.append(entry)
+    return {"folds": out, "combinations_tried": tried}
+
+
 def fmt(r: dict) -> str:
     tp = "-" if r.get("take_profit_pct") is None else f"{r['take_profit_pct']:.1%}"
     stop = "-" if r.get("stop_pct") is None else f"{r['stop_pct']:.0%}"
@@ -148,6 +186,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--start", default="2017-09-01")
     ap.add_argument("--json", help="write every row and the picks to this file")
+    ap.add_argument("--walk-forward", type=int, metavar="FOLDS",
+                    help="also report out-of-sample results over this many expanding-window folds")
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
     raw = {s: fetch_bars(s, args.start) for s in SYMBOLS}
@@ -172,6 +212,18 @@ def main(argv: list[str] | None = None) -> int:
         for r in sorted(rows, key=lambda r: r["max_dd"]):
             print(("  PICK " if r is chosen else "       ") + fmt(r))
         report["accounts"][pid] = {"rows": rows, "baseline": base, "pick": chosen}
+        if args.walk_forward:
+            wf = walk_forward(pid, bars, args.walk_forward)
+            report["accounts"][pid]["walk_forward"] = wf
+            print(f"  walk-forward: {wf['combinations_tried']} combinations tried across selections")
+            for f in wf["folds"]:
+                if "oos" not in f:
+                    print(f"    fold {f['fold']} [{f['regime']}] no eligible pick -> stay out")
+                    continue
+                o, o2 = f["oos"], f["oos_2x_cost"]
+                print(f"    fold {f['fold']} [{f['regime']}] {f['chosen']['strategy']} {f['chosen']['leverage']:g}x"
+                      f" OOS final {o['final']:.1f} maxDD {o['max_dd']:.1%} liq {o['liquidations']}"
+                      f" | 2x cost final {o2['final']:.1f}")
     if args.json:
         with open(args.json, "w", encoding="utf-8") as f:
             json.dump(report, f, ensure_ascii=False, indent=1)

@@ -9,6 +9,7 @@
 | `audit_exclude_rules.py` | scripts/audit_exclude_rules.py — 排除規則的稽核（唯一入口）。 |
 | `auto_commit_internship_keywords.py` | scripts/auto_commit_internship_keywords.py — 每月排程，只commit+push config/internship_keywords.json一個檔案，直接進main分支，不走featur… |
 | `build_labels.py` | Consolidate every hand-verified title label into one table (labels.csv). |
+| `calibration_report.py` | Read-only calibration report: how accurate are the filters? |
 | `check_encoding.py` | Fail if any tracked-area .py file is not valid UTF-8 (run by CI quality.yml). |
 | `check_links.py` | Check recently fetched item links without rewriting original URLs. |
 | `cloud_scheduler.py` | Hourly dispatcher for the GitHub Actions scheduler (replaces Windows Task Scheduler). |
@@ -56,6 +57,14 @@ python auto_commit_internship_keywords.py   (不需參數)
 ```
 python scripts/build_labels.py            # print per-domain counts
 python scripts/build_labels.py --write    # write work/labels.csv
+```
+
+### `calibration_report.py`
+
+```
+python scripts/calibration_report.py                 # labels + DB (data.db)
+python scripts/calibration_report.py --month 2026-12 # blind sample month
+python scripts/calibration_report.py --no-db         # labels only
 ```
 
 ### `check_encoding.py`

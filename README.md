@@ -43,6 +43,8 @@ python scripts/show_source_status.py
 
 新來源候選的評估紀錄（四關與命中率）見 `docs/來源候選評估.md`；命中率一律用 `python scripts/source_hitrate.py` 的輸出。
 
+精確性、人工標註、校正迴路、walk-forward 回測與紅隊的規劃見 `docs/精確性與自我校正規劃.md`。
+
 ## 已知限制
 
 - **JS 動態渲染頁面**：`requests` 只拿到伺服器回傳的原始 HTML，不會執行 JavaScript。如果某來源的資料是靠前端 JS 抓 API 填進去的，`requests+BeautifulSoup` 會抓空，需改用 Playwright 渲染後再解析。

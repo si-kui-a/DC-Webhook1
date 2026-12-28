@@ -27,4 +27,7 @@ def check_url(url: str) -> dict:
 
 def is_allowed_url(url: str) -> bool:
     parsed = urlparse(url)
-    return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
+    # Reject userinfo ("https://news.example@evil.example/"): the visible host is not the real one.
+    if "@" in parsed.netloc:
+        return False
+    return parsed.scheme in {"http", "https"} and bool(parsed.hostname)

@@ -80,9 +80,12 @@ class UrlContracts(unittest.TestCase):
         self.assertEqual(res["status"], "REDIRECTED")
         self.assertEqual(res["resolved_url"], EVIL)
 
-    def test_userinfo_trick_known_gap(self):
-        # KNOWN DEBT: no domain allowlist, so userinfo-disguised hosts pass the scheme check.
-        self.assertTrue(link_health.is_allowed_url("https://news.example@evil.example/"))
+    def test_userinfo_trick_rejected(self):
+        self.assertFalse(link_health.is_allowed_url("https://news.example@evil.example/"))
+        self.assertFalse(link_health.is_allowed_url("https://user:pw@evil.example/"))
+        report = validate_items(
+            [{"title": "t", "url": "https://news.example@evil.example/"}])
+        self.assertEqual(report.accepted, [])
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from urllib.parse import urlparse
+from scrapers.link_health import is_allowed_url
 
 
 @dataclass(frozen=True)
@@ -25,11 +25,10 @@ def validate_items(items) -> ValidationReport:
             continue
         title = str(item.get("title") or "").strip()
         url = str(item.get("url") or "").strip()
-        parsed = urlparse(url)
         if not title:
             errors.append(f"item[{index}] missing title")
             continue
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        if not is_allowed_url(url):
             errors.append(f"item[{index}] invalid url")
             continue
         normalized = dict(item)

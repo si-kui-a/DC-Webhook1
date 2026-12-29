@@ -1,4 +1,4 @@
-"""Extracted from main.py by _extract_jobs.py (2026-08-30) — see git history for the original single-file version. Logic below is a verbatim move, not a rewrite."""
+"""Daily recap job: summarises what was pushed today."""
 import logging
 import os
 from datetime import datetime, timedelta

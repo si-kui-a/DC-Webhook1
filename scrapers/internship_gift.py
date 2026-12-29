@@ -17,7 +17,7 @@ import time
 import urllib.parse
 
 import requests
-from scrapers.http_common import BROWSER_UA
+from scrapers.http_common import BROWSER_UA, company_title
 import truststore
 from bs4 import BeautifulSoup
 
@@ -96,7 +96,7 @@ def fetch(keyword: str = SEARCH_KEYWORD) -> list[dict]:
             info_texts = [p.get_text(" ", strip=True) for p in card.select("p.job_title")]
 
             items.append({
-                "title": f"{comp_text} - {title_text}" if comp_text else title_text,
+                "title": company_title(comp_text, title_text),
                 "summary": "\n".join(info_texts),
                 "url": _search_fallback_url(comp_text, keyword),
                 "published_at": None,

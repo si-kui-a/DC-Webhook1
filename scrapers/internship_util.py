@@ -23,14 +23,13 @@ import json
 import logging
 import os
 import re
-from pathlib import Path
+from scrapers.http_common import CONFIG_DIR
 
 from scrapers import scholarship_util
 
 logger = logging.getLogger("scrapers.internship_util")
 
-_CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
-_KEYWORDS_PATH = _CONFIG_DIR / "internship_keywords.json"
+_KEYWORDS_PATH = CONFIG_DIR / "internship_keywords.json"
 
 _keywords_cache: dict | None = None
 _DEFAULT_KEYWORDS = {"weights": {"實習生": 3}, "regex_weights": {r"\bintern\b": 3}, "threshold": 2}

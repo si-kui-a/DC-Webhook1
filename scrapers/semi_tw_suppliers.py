@@ -29,7 +29,7 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 from scrapers import http_client
-from scrapers.http_common import BROWSER_UA
+from scrapers.http_common import BROWSER_UA, text_or_none
 
 HEADERS = {
     "User-Agent": BROWSER_UA,
@@ -54,7 +54,7 @@ def _fetch_ase() -> list[dict]:
         date_el = item.select_one(".mc-time.date")
         year_el = item.select_one(".mc-time.fs_cmsnest_label")
         published_at = " ".join(
-            filter(None, [date_el.get_text(strip=True) if date_el else None,
+            filter(None, [text_or_none(date_el),
                           year_el.get_text(strip=True) if year_el else None])
         ) or None
         results.append({
@@ -86,7 +86,7 @@ def _fetch_kyec() -> list[dict]:
             "title": title_el.get_text(strip=True),
             "summary": None,
             "url": urljoin(base_url, row.get("href", "")),
-            "published_at": date_el.get_text(strip=True) if date_el else None,
+            "published_at": text_or_none(date_el),
             "source_id": source_id,
             "source_name": source_name,
         })
@@ -111,7 +111,7 @@ def _fetch_gptc() -> list[dict]:
             "title": link_el.get_text(strip=True),
             "summary": None,
             "url": urljoin(base_url, link_el.get("href", "")),
-            "published_at": date_el.get_text(strip=True) if date_el else None,
+            "published_at": text_or_none(date_el),
             "source_id": source_id,
             "source_name": source_name,
         })
@@ -136,7 +136,7 @@ def _fetch_allring() -> list[dict]:
             "title": title_el.get_text(strip=True),
             "summary": None,
             "url": urljoin(f"{base_url}/", item.get("href", "")),
-            "published_at": date_el.get_text(strip=True) if date_el else None,
+            "published_at": text_or_none(date_el),
             "source_id": source_id,
             "source_name": source_name,
         })

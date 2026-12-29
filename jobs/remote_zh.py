@@ -9,11 +9,10 @@ import os
 
 import db
 from scrapers.contracts import validate_items
-from scrapers.health import record_validated
+from jobs.fetch_ok import record_fetch_ok
 from scrapers import remote_zh_himalayas
 from scrapers import remote_zh_arbeitnow
 from jobs.internship import _push_internship_style_batch, note_fetch_failure
-from jobs.paths import SOURCE_HEALTH_PATH
 
 logger = logging.getLogger("main")
 
@@ -49,8 +48,7 @@ def run_remote_zh():
 
         report = validate_items(raw_items)
         raw_items = report.accepted
-        record_validated(SOURCE_HEALTH_PATH, source_id, report, raw_items)
-        db.record_fetch_success(source_id)
+        record_fetch_ok(source_id, report, raw_items)
 
         new_items = []
         for raw in raw_items:

@@ -1,4 +1,4 @@
-"""Extracted from main.py by _extract_jobs.py (2026-08-30) — see git history for the original single-file version. Logic below is a verbatim move, not a rewrite."""
+"""Institutional-source fetch engine shared by the channel jobs."""
 import logging
 import os
 
@@ -10,7 +10,8 @@ import notify_telegram
 from push_webhook import build_embed, send_webhook
 from scrapers import tsmc, fed, etf0050, macro_fred, twse_financials
 from scrapers.contracts import validate_items
-from scrapers.health import record as record_source_health, record_validated
+from scrapers.health import record as record_source_health
+from jobs.fetch_ok import record_fetch_ok
 from jobs.paths import SOURCE_HEALTH_PATH
 
 logger = logging.getLogger("main")
@@ -109,8 +110,7 @@ def run_source(key: str):
     if report.rejected:
         logger.warning(f"[{key}] PARTIAL: rejected={report.rejected} errors={report.errors[:3]}")
         _record_summary(key, how, f"PARTIAL rejected={report.rejected}")
-    record_validated(SOURCE_HEALTH_PATH, source_id, report, raw_items)
-    db.record_fetch_success(source_id)
+    record_fetch_ok(source_id, report, raw_items)
 
     if not raw_items:
         logger.info(f"[{key}] 本次無新資料")

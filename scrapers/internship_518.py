@@ -14,7 +14,7 @@ import re
 import time
 
 import requests
-from scrapers.http_common import BROWSER_UA
+from scrapers.http_common import BROWSER_UA, company_title, text_or_none
 import truststore
 from bs4 import BeautifulSoup
 
@@ -102,10 +102,10 @@ def fetch(keyword: str = SEARCH_KEYWORD) -> list[dict]:
         summary_parts = [p for p in [intro_text[:300], "、".join(summaries), salary_text] if p]
 
         items.append({
-            "title": f"{comp_text} - {title_text}" if comp_text else title_text,
+            "title": company_title(comp_text, title_text),
             "summary": "\n".join(summary_parts),
             "url": url,
-            "published_at": date_el.get_text(strip=True) if date_el else None,
+            "published_at": text_or_none(date_el),
             "_filter_text": " ".join([title_text, intro_text]),
             "_salary_high": _parse_salary_high(salary_text),
         })

@@ -10,14 +10,13 @@ import json
 import logging
 import os
 import re
-from pathlib import Path
+from scrapers.http_common import CONFIG_DIR
 
 logger = logging.getLogger("scrapers.scholarship_util")
 
-_CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
-_KEYWORDS_PATH = _CONFIG_DIR / "scholarship_keywords.json"
-_PROFILE_PATH = _CONFIG_DIR / "scholarship_profile.json"
-_EXCLUDE_PATH = _CONFIG_DIR / "scholarship_exclude.json"
+_KEYWORDS_PATH = CONFIG_DIR / "scholarship_keywords.json"
+_PROFILE_PATH = CONFIG_DIR / "scholarship_profile.json"
+_EXCLUDE_PATH = CONFIG_DIR / "scholarship_exclude.json"
 
 # ---- 快取（避免每次呼叫都讀檔）----
 _keywords_cache: dict | None = None

@@ -66,6 +66,9 @@ jobs:
       - name: Hit rates (scripts/source_hitrate.py is the only entry)
         run: python scripts/source_hitrate.py
 
+      - name: Push delivery status counts (counts only, no error text)
+        run: python scripts/delivery_failures.py --days 30
+
       - name: Error lines of failed task logs
         env:
           LOGS: ${{ inputs.logs }}

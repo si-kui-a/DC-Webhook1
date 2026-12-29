@@ -28,3 +28,4 @@ _scaffold_backup/
 legacy/scholarship-monitor/.env
 legacy/scholarship-monitor/work/*.log
 legacy/scholarship-monitor/node_modules/
+work/tw_history_cache/

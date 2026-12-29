@@ -13,6 +13,7 @@
 | `check_encoding.py` | Fail if any tracked-area .py file is not valid UTF-8 (run by CI quality.yml). |
 | `check_links.py` | Check recently fetched item links without rewriting original URLs. |
 | `cloud_scheduler.py` | Hourly dispatcher for the GitHub Actions scheduler (replaces Windows Task Scheduler). |
+| `delivery_failures.py` | scripts/delivery_failures.py — 推播結果統計（唯讀；用來確認 429/401 等失敗的真實分布）。 |
 | `dev_knowledge_audit.py` | 「資深懶散工程師複查」的機械化版本。 |
 | `discord_admin.py` | scripts/discord_admin.py — Discord 伺服器頻道/webhook 管理小工具。 |
 | `install_hooks.py` | 安裝 pre-commit + pre-push hook。 |
@@ -83,6 +84,13 @@ python check_links.py [--limit] [--days]   (由參數定義推導)
 
 ```
 python scripts/cloud_scheduler.py [--dry-run] [--only TASK ...] [--force] [--now ISO] [--mark-done-today]
+```
+
+### `delivery_failures.py`
+
+```
+python scripts/delivery_failures.py             # 近 14 天
+python scripts/delivery_failures.py --days 30
 ```
 
 ### `dev_knowledge_audit.py`

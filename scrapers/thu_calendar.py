@@ -25,7 +25,7 @@ import logging
 import os
 import re
 from datetime import date, datetime, timedelta
-from pathlib import Path
+from scrapers.http_common import CONFIG_DIR
 
 from scrapers.http_client import get
 
@@ -39,8 +39,7 @@ ICS_URL = (
     "qpejvbuas1qpq9ugasigipgvjs%40group.calendar.google.com/public/basic.ics"
 )
 
-_CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
-_EXCLUDE_PATH = _CONFIG_DIR / "thu_calendar_exclude.json"
+_EXCLUDE_PATH = CONFIG_DIR / "thu_calendar_exclude.json"
 
 _SEMESTER_START_RE = re.compile(r"^(\d+)\s*學年度第\s*([12])\s*學期開始$")
 _SEMESTER_BOUNDARY_RE = re.compile(r"^\d+\s*學年度第\s*[12]\s*學期(開始|終了)$")

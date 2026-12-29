@@ -3,8 +3,11 @@ Shared HTTP bits for scrapers: one browser User-Agent and one retrying text fetc
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 import requests
+
+CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 
 BROWSER_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -36,3 +39,13 @@ def fetch_listing_pages(get, list_url: str, parse_listing, pages: int, pause: fl
             seen.setdefault(item["url"], item)
         time.sleep(pause)
     return list(seen.values())
+
+
+def text_or_none(el):
+    """Stripped text of a BeautifulSoup element, or None when the element is missing."""
+    return el.get_text(strip=True) if el else None
+
+
+def company_title(comp_text, title_text):
+    """Listing title as "company - title", or just the title when the company is empty."""
+    return f"{comp_text} - {title_text}" if comp_text else title_text

@@ -1,4 +1,4 @@
-"""Extracted from main.py by _extract_jobs.py (2026-08-30) — see git history for the original single-file version. Logic below is a verbatim move, not a rewrite."""
+"""Internship job: fetch, filter and push internship listings."""
 import logging
 import os
 from datetime import datetime
@@ -6,7 +6,8 @@ from datetime import datetime
 import db
 from push_webhook import build_embed, send_webhook
 from scrapers.contracts import validate_items
-from scrapers.health import record as record_source_health, record_validated
+from scrapers.health import record as record_source_health
+from jobs.fetch_ok import record_fetch_ok
 from scrapers import internship_mol
 from scrapers import internship_104
 from scrapers import internship_rich
@@ -225,8 +226,7 @@ def run_internship():
         raw_items = report.accepted
         if report.rejected:
             logger.warning("[%s] PARTIAL rejected=%d errors=%s", key, report.rejected, report.errors[:3])
-        record_validated(SOURCE_HEALTH_PATH, source_id, report, raw_items)
-        db.record_fetch_success(source_id)
+        record_fetch_ok(source_id, report, raw_items)
         if not raw_items:
             logger.info("[%s] 無資料", key)
             continue

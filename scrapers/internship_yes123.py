@@ -16,7 +16,7 @@ work_type，沒有像MOL/104/518那樣的職缺描述摘要，_filter_text只能
 import time
 
 import requests
-from scrapers.http_common import BROWSER_UA
+from scrapers.http_common import BROWSER_UA, company_title
 import truststore
 from bs4 import BeautifulSoup
 
@@ -87,7 +87,7 @@ def fetch(keyword: str = SEARCH_KEYWORD) -> list[dict]:
         summary_parts = [p for p in [salary_text, "、".join(info_spans)] if p]
 
         items.append({
-            "title": f"{comp_text} - {title_text}" if comp_text else title_text,
+            "title": company_title(comp_text, title_text),
             "summary": "\n".join(summary_parts),
             "url": BASE_URL + href,
             "published_at": None,  # 列表頁只有月/日(如07.29)，沒有可靠年份資訊，不採用
